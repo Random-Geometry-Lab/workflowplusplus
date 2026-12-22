@@ -10,7 +10,7 @@
 using namespace ATEAMS;
 using namespace std;
 
-using Model = models::Bernoulli;
+using Model = models::InvadedCluster<Zp>;
 using Parameters = models::ModelParameters;
 
 using Cubical = complexes::Cubical<Model::RingType>;
@@ -44,24 +44,29 @@ int main(int argc, char* argv[]) {
 	vector<int> corners(TOPDIMENSION, SCALE);
 	Cubical COMPLEX(corners);
 
+	Model::RingType RR(2);
+
 	// Parametrize + initialize the model.
 	Parameters PARAMETERS;
-	PARAMETERS.p = 0.5;
+	PARAMETERS.coefficients = &RR;
+	PARAMETERS.stoppingFunction = statistics::stopInvadingAt({3,4});
 	PARAMETERS.dimension = PLAQUETTEDIMENSION;
 
 	Model MODEL(&COMPLEX, PARAMETERS);
 	Chain CHAIN(&MODEL, N);
 
 	// Data storage.
-	vector<double> occupancy(N);
-	vector<int> rank(N);
+	vector<int> energy(N);
+	vector<int> occupied(N);
+	vector<int> satisfied(N);
 
 	int t=0;
-	auto start = chrono::high_resolution_clock::now();
+	auto start = chrono::steady_clock::now();
 
 	for (State STATE : CHAIN.simulate()) {
-		occupancy[t] = (double)STATE.includes.size()/(double)COMPLEX.Cells[PARAMETERS.dimension];
-		rank[t] = STATE.rank;
+		energy[t] = STATE.energy;
+		occupied[t] = STATE.occupied;
+		satisfied[t] = STATE.satisfied;
 		t++;
 
 		// Fake a progress bar.
@@ -69,18 +74,19 @@ int main(int argc, char* argv[]) {
 	}
 	cout << endl;
 
-	auto end = chrono::high_resolution_clock::now();
+	auto end = chrono::steady_clock::now();
 
 	// Write data to file FIRST, since the simulation manager looks for the
 	// metadata file before compressing; otherwise, the script errors, since
 	// the files are so big.
 	ATEAMS::DataWriter writer;
-	writer.write(occupancy, std::format("output/tape/{}/{}.txt", TIMESTAMP, "occupancy"));
-	writer.write(rank, std::format("output/tape/{}/{}.txt", TIMESTAMP, "rank"));
+	writer.write(occupied, std::format("output/tape/{}/{}.txt", TIMESTAMP, "occupied"));
+	writer.write(satisfied, std::format("output/tape/{}/{}.txt", TIMESTAMP, "satisfied"));
+	writer.write(energy, std::format("output/tape/{}/{}.txt", TIMESTAMP, "energy"));
 
 	// Add the parameters we care about to the metadata.
 	META.MODEL = MODEL.name;
-	META.PARAMETERS["DENSITY"] = PARAMETERS.p;
+	META.PARAMETERS["FIELD"] = PARAMETERS.coefficients->characteristic;
 	META.PARAMETERS["TOPDIMENSION"] = TOPDIMENSION;
 	META.PARAMETERS["PLAQUETTEDIMENSION"] = PLAQUETTEDIMENSION;
 	META.PARAMETERS["SCALE"] = SCALE;

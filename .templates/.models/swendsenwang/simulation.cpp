@@ -59,7 +59,7 @@ int main(int argc, char* argv[]) {
 	vector<int> satisfied(N);
 
 	int t=0;
-	auto start = chrono::high_resolution_clock::now();
+	auto start = chrono::steady_clock::now();
 
 	for (State STATE : CHAIN.simulate()) {
 		energy[t] = STATE.energy;
@@ -72,7 +72,7 @@ int main(int argc, char* argv[]) {
 	}
 	cout << endl;
 
-	auto end = chrono::high_resolution_clock::now();
+	auto end = chrono::steady_clock::now();
 
 	// Write data to file FIRST, since the simulation manager looks for the
 	// metadata file before compressing; otherwise, the script errors, since

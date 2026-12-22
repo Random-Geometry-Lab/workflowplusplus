@@ -19,6 +19,9 @@ SCALES=(3 4 6 8 11 16 23 32)
 TOPDIMENSION=4
 PLAQUETTEDIMENSION=2
 
+export OMP_SCHEDULE="dynamic"
+export OMP_WAIT_POLICY=PASSIVE
+
 # Remove the running jobs file.
 rm -f jobs.running.txt
 

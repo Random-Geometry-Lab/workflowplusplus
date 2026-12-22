@@ -1,2 +1,0 @@
-
-screen -dmS $experiment.simulation.manager ./simulation.megltower.sh

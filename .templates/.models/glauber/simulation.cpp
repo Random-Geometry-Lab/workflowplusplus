@@ -10,7 +10,7 @@
 using namespace ATEAMS;
 using namespace std;
 
-using Model = models::InvadedCluster<Zp>;
+using Model = models::Glauber<Zp>;
 using Parameters = models::ModelParameters;
 
 using Cubical = complexes::Cubical<Model::RingType>;
@@ -27,7 +27,7 @@ int main(int argc, char* argv[]) {
 	// Prep metadata.
 	METADATA META;
 	META.TIMESTAMP = TIMESTAMP;
-
+	
 	// Set the number of iterations here so we know whether we're testing or not.
 	int N;
 
@@ -49,24 +49,22 @@ int main(int argc, char* argv[]) {
 	// Parametrize + initialize the model.
 	Parameters PARAMETERS;
 	PARAMETERS.coefficients = &RR;
-	PARAMETERS.stoppingFunction = statistics::stopInvadingAt({3,4});
+	PARAMETERS.temperatureFunction = statistics::selfdual(&RR);
 	PARAMETERS.dimension = PLAQUETTEDIMENSION;
 
 	Model MODEL(&COMPLEX, PARAMETERS);
 	Chain CHAIN(&MODEL, N);
 
 	// Data storage.
-	vector<int> energy(N);
-	vector<int> occupied(N);
-	vector<int> satisfied(N);
+	SparseMatrix<Model::RingType> spins(N, COMPLEX.Cells[PARAMETERS.dimension-1]);
+	vector<double> energy(N);
 
 	int t=0;
-	auto start = chrono::high_resolution_clock::now();
+	auto start = chrono::steady_clock::now();
 
 	for (State STATE : CHAIN.simulate()) {
-		energy[t] = STATE.energy;
-		occupied[t] = STATE.occupied;
-		satisfied[t] = STATE.satisfied;
+		spins.rows[t] = STATE.cochain;
+		energy[t] = (int)STATE.energy;
 		t++;
 
 		// Fake a progress bar.
@@ -74,14 +72,13 @@ int main(int argc, char* argv[]) {
 	}
 	cout << endl;
 
-	auto end = chrono::high_resolution_clock::now();
+	auto end = chrono::steady_clock::now();
 
 	// Write data to file FIRST, since the simulation manager looks for the
 	// metadata file before compressing; otherwise, the script errors, since
 	// the files are so big.
 	ATEAMS::DataWriter writer;
-	writer.write(occupied, std::format("output/tape/{}/{}.txt", TIMESTAMP, "occupied"));
-	writer.write(satisfied, std::format("output/tape/{}/{}.txt", TIMESTAMP, "satisfied"));
+	writer.write(spins, std::format("output/tape/{}/{}.txt", TIMESTAMP, "spins"));
 	writer.write(energy, std::format("output/tape/{}/{}.txt", TIMESTAMP, "energy"));
 
 	// Add the parameters we care about to the metadata.
@@ -91,6 +88,7 @@ int main(int argc, char* argv[]) {
 	META.PARAMETERS["PLAQUETTEDIMENSION"] = PLAQUETTEDIMENSION;
 	META.PARAMETERS["SCALE"] = SCALE;
 	META.PARAMETERS["ITERATIONS"] = N;
+	META.PARAMETERS["SWEEP"] = COMPLEX.Cells[PLAQUETTEDIMENSION-1];
 
 	// Localize the time; compute the time-to-completion; write to file.
 	META.ttc(start, end);

@@ -1,3 +1,4 @@
+#!/bin/zsh
 
 ######################################################################################
 ## EXPERIMENT TEMPLATE                                                              ##
@@ -86,7 +87,10 @@ mkdir -p $directory/output/tape
 ##############################################################################
 
 cp $TEMPLATE/metadata.h $directory/metadata.h
-cp $TEMPLATE/Makefile $directory/Makefile
+
+makefile="$(cat $TEMPLATE/Makefile)"
+makefile="EXPERIMENT = ${experiment}\n${makefile}"
+echo "${makefile}" >> $directory/Makefile
 
 
 ##################################################################################
@@ -143,31 +147,44 @@ cp $TEMPLATE/Makefile $directory/Makefile
 
 zsheader="#!/bin/zsh\nexperiment=${experiment}\n\n"
 
-###########################
-## Simulation (Pangolin) ##
-###########################
-pangolin="$(cat $TEMPLATE/.simulation.pangolin.txt)"
-pangolin="${zsheader}${pangolin}"
-echo "$pangolin" >> $directory/simulation.pangolin.sh
-chmod +x $directory/simulation.pangolin.sh
-
-manager="$(cat $TEMPLATE/.simulation.manager.pangolin.txt)"
-manager="${zsheader}${manager}"
-echo "$manager" >> $directory/simulation.manager.pangolin.sh
-chmod +x $directory/simulation.manager.pangolin.sh
-
 ############################
-## Simulation (MEGLtower) ##
+## Simulation (Arbitrary) ##
 ############################
-megltower="$(cat $TEMPLATE/.simulation.megltower.txt)"
-megltower="${zsheader}${megltower}"
-echo "$megltower" >> $directory/simulation.megltower.sh
-chmod +x $directory/simulation.megltower.sh
+simulator="$(cat $TEMPLATE/.simulation.txt)"
+simulator="${zsheader}${simulator}"
+echo "$simulator" >> $directory/simulation.sh
+chmod +x $directory/simulation.sh
 
-manager="$(cat $TEMPLATE/.simulation.manager.megltower.txt)"
+manager="$(cat $TEMPLATE/.simulation.manager.txt)"
 manager="${zsheader}${manager}"
-echo "$manager" >> $directory/simulation.manager.megltower.sh
-chmod +x $directory/simulation.manager.megltower.sh
+echo "$manager" >> $directory/simulation.manager.sh
+chmod +x $directory/simulation.manager.sh
+
+# ###########################
+# ## Simulation (Pangolin) ##
+# ###########################
+# pangolin="$(cat $TEMPLATE/.simulation.pangolin.txt)"
+# pangolin="${zsheader}${pangolin}"
+# echo "$pangolin" >> $directory/simulation.pangolin.sh
+# chmod +x $directory/simulation.pangolin.sh
+
+# manager="$(cat $TEMPLATE/.simulation.manager.pangolin.txt)"
+# manager="${zsheader}${manager}"
+# echo "$manager" >> $directory/simulation.manager.pangolin.sh
+# chmod +x $directory/simulation.manager.pangolin.sh
+
+# ############################
+# ## Simulation (MEGLtower) ##
+# ############################
+# megltower="$(cat $TEMPLATE/.simulation.megltower.txt)"
+# megltower="${zsheader}${megltower}"
+# echo "$megltower" >> $directory/simulation.megltower.sh
+# chmod +x $directory/simulation.megltower.sh
+
+# manager="$(cat $TEMPLATE/.simulation.manager.megltower.txt)"
+# manager="${zsheader}${manager}"
+# echo "$manager" >> $directory/simulation.manager.megltower.sh
+# chmod +x $directory/simulation.manager.megltower.sh
 
 #####################
 ## Replay (HOPPER) ##
@@ -187,34 +204,34 @@ chmod +x $directory/simulation.manager.megltower.sh
 
 
 
-#######################
-## Replay (Pangolin) ##
-#######################
-pangolin="$(cat $TEMPLATE/.replay.pangolin.txt)"
-pangolin="${zsheader}${pangolin}"
-echo "$pangolin" >> $directory/replay.pangolin.sh
-chmod +x $directory/replay.pangolin.sh
+# #######################
+# ## Replay (Pangolin) ##
+# #######################
+# pangolin="$(cat $TEMPLATE/.replay.pangolin.txt)"
+# pangolin="${zsheader}${pangolin}"
+# echo "$pangolin" >> $directory/replay.pangolin.sh
+# chmod +x $directory/replay.pangolin.sh
 
 
-manager="$(cat $TEMPLATE/.replay.manager.pangolin.txt)"
-manager="${zsheader}${manager}"
-echo "$manager" >> $directory/replay.manager.pangolin.sh
-chmod +x $directory/replay.manager.pangolin.sh
+# manager="$(cat $TEMPLATE/.replay.manager.pangolin.txt)"
+# manager="${zsheader}${manager}"
+# echo "$manager" >> $directory/replay.manager.pangolin.sh
+# chmod +x $directory/replay.manager.pangolin.sh
 
 
-########################
-## Replay (MEGLtower) ##
-########################
-megltower="$(cat $TEMPLATE/.replay.megltower.txt)"
-megltower="${zsheader}${megltower}"
-echo "$megltower" >> $directory/replay.megltower.sh
-chmod +x $directory/replay.megltower.sh
+# ########################
+# ## Replay (MEGLtower) ##
+# ########################
+# megltower="$(cat $TEMPLATE/.replay.megltower.txt)"
+# megltower="${zsheader}${megltower}"
+# echo "$megltower" >> $directory/replay.megltower.sh
+# chmod +x $directory/replay.megltower.sh
 
 
-manager="$(cat $TEMPLATE/.replay.manager.megltower.txt)"
-manager="${zsheader}${manager}"
-echo "$manager" >> $directory/replay.manager.megltower.sh
-chmod +x $directory/replay.manager.megltower.sh
+# manager="$(cat $TEMPLATE/.replay.manager.megltower.txt)"
+# manager="${zsheader}${manager}"
+# echo "$manager" >> $directory/replay.manager.megltower.sh
+# chmod +x $directory/replay.manager.megltower.sh
 
 
 
@@ -224,19 +241,16 @@ chmod +x $directory/replay.manager.megltower.sh
 ## assignment, simulation, replays, and remote resource configuration.      ##
 ##############################################################################
 cp -a $TEMPLATE/.models/$MODEL/. $directory/
-# cp $TEMPLATE/.models/.$MODEL.py $directory/simulation.py
-# cp $TEMPLATE/.replays/.replay.statistics.$MODEL.py $directory/replay.statistics.py
-# cp $TEMPLATE/.replays/.replay.autocorrelation.$MODEL.py $directory/replay.autocorrelation.py
 
-# cp $TEMPLATE/.construction.py $directory/construction.py
 cp -r $TEMPLATE/.scripts $directory/scripts
 cp $TEMPLATE/.summary.md $directory/summary.md
-# cp .hopper $directory/.hopper
-# cp .hopper.ignore $directory/.hopper.ignore
-cp .pangolin $directory/.pangolin
-cp .pangolin.ignore $directory/.pangolin.ignore
-cp .megltower $directory/.megltower
-cp .megltower.ignore $directory/.megltower.ignore
+
+cp -r .config $directory/.config
+
+# cp .ignore $directory/.ignore
+# cp .pangolin $directory/.pangolin
+# cp .megltower $directory/.megltower
+
 cp $TEMPLATE/.template.gitignore $directory/.gitignore
 
 # Title the experiment file.
@@ -250,16 +264,16 @@ echo "## \`$experiment\`" >> $directory/summary.md
 ## .pangolin.ignore files. Please ensure you've traded SSH keys with your       ##
 ## remote machines, as these files expect to find SSH keys attached.            ##
 ##################################################################################
-footer="$(cat $TEMPLATE/.push.sh)"
-footer="${footer}\n\nrsync \$OPTIONS \$IGNORE ./ \$REMOTEUSER@\$REMOTELOCATION:\$REMOTEROOT/${experiment}"
-echo "$footer" >> $directory/push.sh
-chmod +x $directory/push.sh
+# footer="$(cat $TEMPLATE/.push.sh)"
+# footer="${footer}\n\nrsync \$OPTIONS \$IGNORE ./ \$REMOTEUSER@\$REMOTELOCATION:\$REMOTEROOT/${experiment}"
+# echo "$footer" >> $directory/push.sh
+# chmod +x $directory/push.sh
 
-footer="$(cat $TEMPLATE/.pull.sh)"
-footer="${footer}\nrsync \$OPTIONS \$REMOTEUSER@\$REMOTELOCATION:\$REMOTEROOT/${experiment}/output/statistics/ ./output/statistics/"
-footer="${footer}\nrsync \$OPTIONS \$REMOTEUSER@\$REMOTELOCATION:\$REMOTEROOT/${experiment}/jobs.done.txt ./jobs.done.txt"
-echo "$footer" >> $directory/pull.sh
-chmod +x $directory/pull.sh
+# footer="$(cat $TEMPLATE/.pull.sh)"
+# footer="${footer}\nrsync \$OPTIONS \$REMOTEUSER@\$REMOTELOCATION:\$REMOTEROOT/${experiment}/output/statistics/ ./output/statistics/"
+# footer="${footer}\nrsync \$OPTIONS \$REMOTEUSER@\$REMOTELOCATION:\$REMOTEROOT/${experiment}/jobs.done.txt ./jobs.done.txt"
+# echo "$footer" >> $directory/pull.sh
+# chmod +x $directory/pull.sh
 
 
 printf "\ncreated experiment ${BOLD}%s${STOP} with model ${BOLD}%s${STOP} at ${BOLD}%s${STOP}\n\n" "${experiment}" "${MODEL}" "${directory}"

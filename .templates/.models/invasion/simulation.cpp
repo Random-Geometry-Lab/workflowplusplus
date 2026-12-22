@@ -59,7 +59,7 @@ int main(int argc, char* argv[]) {
 	vector<double> occupancy(N);
 
 	int t=0;
-	auto start = chrono::high_resolution_clock::now();
+	auto start = chrono::steady_clock::now();
 
 	for (State STATE : CHAIN.simulate()) {
 		occupancy[t] = (double)STATE.includes.size()/(double)COMPLEX.Cells[PARAMETERS.dimension];
@@ -70,7 +70,7 @@ int main(int argc, char* argv[]) {
 	}
 	cout << endl;
 
-	auto end = chrono::high_resolution_clock::now();
+	auto end = chrono::steady_clock::now();
 
 	// Write data to file FIRST, since the simulation manager looks for the
 	// metadata file before compressing; otherwise, the script errors, since

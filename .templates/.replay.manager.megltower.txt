@@ -1,2 +1,0 @@
-
-screen -dmS $experiment.replay.manager ./replay.megltower.sh

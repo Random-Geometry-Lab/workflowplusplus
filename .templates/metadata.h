@@ -66,8 +66,8 @@ auto ttcDays(std::chrono::duration<double> duration) {
 }
 
 
-std::string estimatedTTC(std::chrono::time_point<std::chrono::system_clock> start, int t, int N) {
-	auto now = std::chrono::high_resolution_clock::now();
+std::string estimatedTTC(std::chrono::time_point<std::chrono::steady_clock> start, int t, int N) {
+	auto now = std::chrono::steady_clock::now();
 
 	const std::chrono::duration<double> _elapsed{now-start};
 	const auto [elapseddays, elapsedhours, elapsedminutes, elapsedseconds] = ttcDays(_elapsed);

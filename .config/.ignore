@@ -1,6 +1,7 @@
 
 .DS_Store
 .vscode
+.config
 .git
 .git*
 
@@ -13,12 +14,6 @@ output/statistics/*
 output/figures
 
 scripts
-
-*hopper*
-*megltower*
-
-.pangolin
-.pangolin.ignore
 
 push.sh
 pull.sh

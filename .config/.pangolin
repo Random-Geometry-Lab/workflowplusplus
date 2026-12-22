@@ -2,4 +2,4 @@ REMOTEUSER=anthony
 REMOTELOCATION=gmu-pangolin
 REMOTEHOST=pangolin
 USEREMAIL=apizzime
-REMOTEROOT="~/experiments++/"
+REMOTEROOT="~/projects/magnetization++/experiments++/"
