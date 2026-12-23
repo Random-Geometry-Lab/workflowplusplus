@@ -1,7 +1,7 @@
 
 host = $(shell hostname)
 remote ?= megltower
-roptions = -rv --timeout=10 --ignore-existing --exclude-from=.config/.ignore
+roptions = -urv --timeout=10 --exclude-from=.config/.ignore
 
 # Check whether we need tbb.
 OS := $(shell uname)
@@ -36,16 +36,16 @@ reset: clean
 	@$(RM) jobs.done.txt
 
 clean:
-	@$(RM) simulate *.o
+	@$(RM) simulation *.o
 
 build: clean
-	@$(CXX) simulation.cpp `pkg-config --libs --cflags ATEAMS++` $(tbb) -o simulate
+	@$(CXX) simulation.cpp `pkg-config --libs --cflags ATEAMS++` $(tbb) -o simulation
 
 test:
 	@printf "cleaning and building on %s %s..." "$(OS)" "$(etc)"
 	@make build
 	@printf "\\rcleaning and building on %s %s... done. testing simulation...\\n\\n" "$(OS)" "$(etc)"
-	@./simulate 4 4 2 TEST
+	@./simulation 4 4 2 TEST
 	@printf "\\n\\n... done.\\n"
 
 

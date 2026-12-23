@@ -15,12 +15,13 @@ function metadataExists() {
 
 # Run some default number of copies (two).
 COPIES=${1:-2}
-SCALES=(3 4 6 8 11 16 23 32)
+SCALES=(3 4 5 8 11 16 22 32 45)
 TOPDIMENSION=4
 PLAQUETTEDIMENSION=2
 
 export OMP_SCHEDULE="dynamic"
 export OMP_WAIT_POLICY=PASSIVE
+export OMP_THREAD_LIMIT=32
 
 # Remove the running jobs file.
 rm -f jobs.running.txt
@@ -41,8 +42,8 @@ for SCALE in "${SCALES[@]}"; do
 		copies+=("$rn")
 		metadatas+=("./output/tape/$rn/metadata.json")
 
-		# screen -L -Logfile output/tape/$rn/simulation.log -dmS $experiment.simulation.$rn ./simulate $SCALE $TOPDIMENSION $PLAQUETTEDIMENSION $rn
-		screen -dmS $experiment.simulation.$rn ./simulate $SCALE $TOPDIMENSION $PLAQUETTEDIMENSION $rn
+		# screen -L -Logfile output/tape/$rn/simulation.log -dmS $experiment.simulation.$rn ./simulation $SCALE $TOPDIMENSION $PLAQUETTEDIMENSION $rn
+		screen -dmS $experiment.simulation.$rn ./simulation $SCALE $TOPDIMENSION $PLAQUETTEDIMENSION $rn
 		sleep 1
 	done
 
