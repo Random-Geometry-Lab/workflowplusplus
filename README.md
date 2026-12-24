@@ -126,7 +126,7 @@ Designing and executing experiments using [ATEAMS++](https://github.com/Random-G
 
 
 > [!NOTE]
-> **Notes on performance:** if you think your simulations or replays are taking too long, here are a few things to try. <details>
+> **If you think your simulations or replays are taking too long,** here are a few things to try. <details>
 >	1. Run the `htop` command to see how available processing resources are distributed across your tasks. The `CPU%` column reflects the resource capacity assigned to each process in terms of logical cores used (e.g. a process whose `CPU%` column reads `300%` is maxing out three logical cores).
 >	![Image of htop output.](.templates/htop.png)
 > 	If the processes oversubscribe the number of processors, the processes should be restarted and a cap on the number of logical cores made available to each process set. To do so, set the `OMP_MAX_THREADS` variable in `simulation.sh` to something other than its default; for example, if `OMP_MAX_THREADS=8`, each process can use _at most_ 8 logical cores. The `OMP_SCHEDULE` variable changes the OpenMP scheduling policy; by default it is set to `dynamic`, but (depending on the work required by your program) [changing the policy](https://www.openmp.org/spec-html/5.0/openmpse49.html) may elicit improved performance. _(Neither of `OMP_MAX_THREADS` or `OMP_SCHEDULE` are special to ATEAMS++ or OpenMP, but are standard OpenMP environment variables.)_
