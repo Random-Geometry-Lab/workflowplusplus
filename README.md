@@ -34,7 +34,7 @@ Designing and executing experiments using [ATEAMS++](https://github.com/Random-G
 	* [`Bernoulli`](https://random-geometry-lab.github.io/ATEAMSplusplus/class_a_t_e_a_m_s_1_1models_1_1_bernoulli.html)
 	* [`Glauber`](https://random-geometry-lab.github.io/ATEAMSplusplus/class_a_t_e_a_m_s_1_1models_1_1_glauber.html)
 
-	To create an experiment, navigate to the `workflowplusplus` directory and run `./experiment`, and you'll be prompted to enter your experiment name, the model it simulates, and the desired destination (with defaults). For example, creating an experiment called `test` using the (e.g.) `InvadedCluster` ATEAMS++ model looks like
+	To create an experiment, navigate to the `workflowplusplus` directory and run `./experiment.sh`, and you'll be prompted to enter your experiment name, the model it simulates, and the desired destination (with defaults). For example, creating an experiment called `test` using the (e.g.) `InvadedCluster` ATEAMS++ model looks like
 
 	```zsh
 	$ ./experiment.sh
